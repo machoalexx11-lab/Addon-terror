@@ -1,0 +1,23 @@
+{
+ "format_version": "1.14.0",
+ "sound_definitions": {
+  "terror.grito": {
+   "category": "hostile",
+   "sounds": [
+    "sounds/terror/grito"
+   ]
+  },
+  "terror.respiracion": {
+   "category": "hostile",
+   "sounds": [
+    "sounds/terror/respiracion"
+   ]
+  },
+  "terror.latido": {
+   "category": "hostile",
+   "sounds": [
+    "sounds/terror/latido"
+   ]
+  }
+ }
+}

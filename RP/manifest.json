@@ -1,0 +1,29 @@
+{
+ "format_version": 2,
+ "header": {
+  "name": "Stalker RP",
+  "description": "Stalker: terror psicologico",
+  "uuid": "538b9989-8146-4391-af29-719e11c693dc",
+  "version": [
+   1,
+   0,
+   1
+  ],
+  "min_engine_version": [
+   1,
+   21,
+   80
+  ]
+ },
+ "modules": [
+  {
+   "type": "resources",
+   "uuid": "c0ca6e8a-fdd6-45f6-90d6-fa85f7504865",
+   "version": [
+    1,
+    0,
+    1
+   ]
+  }
+ ]
+}

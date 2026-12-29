@@ -1,0 +1,45 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.stalker.mover": {
+   "loop": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "query.target_x_rotation",
+      "query.target_y_rotation",
+      "math.sin(query.life_time*40)*6"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "math.cos(query.modified_distance_moved*38)*45*query.modified_move_speed",
+      0,
+      4
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-math.cos(query.modified_distance_moved*38)*45*query.modified_move_speed",
+      0,
+      0
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      "-math.cos(query.modified_distance_moved*38)*45*query.modified_move_speed",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "math.cos(query.modified_distance_moved*38)*45*query.modified_move_speed",
+      0,
+      0
+     ]
+    }
+   }
+  }
+ }
+}
