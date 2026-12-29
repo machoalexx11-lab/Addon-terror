@@ -59,12 +59,10 @@ function acechar(p) {
   }, 2);
 }
 
-// Aparece solo de noche o bajo tierra, cada cierto tiempo al azar
+// Aparece de día y de noche, cada cierto tiempo al azar
 system.runInterval(() => {
-  const hora = world.getTimeOfDay();
   for (const p of world.getAllPlayers()) {
-    const oscuro = (hora > 13000 && hora < 23000) || p.location.y < 50;
-    if (oscuro && Math.random() < 0.15) acechar(p);
+    if (Math.random() < 0.15) acechar(p);
   }
 }, 600);
 
