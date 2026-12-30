@@ -22,31 +22,31 @@
   "terror.voz1": {
    "category": "hostile",
    "sounds": [
-    "sounds/terror/voz1"
+    "sounds/terror/voz"
    ]
   },
   "terror.voz2": {
    "category": "hostile",
    "sounds": [
-    "sounds/terror/voz2"
+    "sounds/terror/voz"
    ]
   },
   "terror.voz3": {
    "category": "hostile",
    "sounds": [
-    "sounds/terror/voz3"
+    "sounds/terror/voz"
    ]
   },
   "terror.voz4": {
    "category": "hostile",
    "sounds": [
-    "sounds/terror/voz4"
+    "sounds/terror/voz"
    ]
   },
   "terror.voz5": {
    "category": "hostile",
    "sounds": [
-    "sounds/terror/voz5"
+    "sounds/terror/voz"
    ]
   },
   "terror.susto": {
