@@ -127,6 +127,7 @@ function acechar(p) {
         p.playSound("terror.respiracion", { volume: 0.6 });
         hablar(p);
       }
+      if (t === 4) p.playSound("terror.vozlejana", { location: s.location, volume: 2 });
       if (t === 50) pasos(p);
       if (t === 120) apagarAntorchas(p);
       if (t === 160) p.onScreenDisplay.setTitle("§4Te sientes observado", { fadeInDuration: 10, stayDuration: 40, fadeOutDuration: 10 });

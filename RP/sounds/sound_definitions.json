@@ -62,6 +62,13 @@
     "sounds/terror/lejano1",
     "sounds/terror/lejano2"
    ]
+  },
+  "terror.vozlejana": {
+   "category": "hostile",
+   "max_distance": 64,
+   "sounds": [
+    "sounds/terror/vozlejana"
+   ]
   }
  }
 }
