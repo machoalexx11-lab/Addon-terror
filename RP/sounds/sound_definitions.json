@@ -18,6 +18,12 @@
    "sounds": [
     "sounds/terror/latido"
    ]
+  },
+  "terror.voz": {
+   "category": "hostile",
+   "sounds": [
+    "sounds/terror/voz"
+   ]
   }
  }
 }

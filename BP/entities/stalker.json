@@ -104,6 +104,13 @@
       "terror:mira"
      ]
     }
+   },
+   "terror:quieto": {
+    "remove": {
+     "component_groups": [
+      "terror:caza"
+     ]
+    }
    }
   }
  }

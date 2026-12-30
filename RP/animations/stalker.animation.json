@@ -38,6 +38,13 @@
       0,
       0
      ]
+    },
+    "jaw": {
+     "position": [
+      0,
+      "-math.abs(math.sin(query.life_time*360))*2.5",
+      0
+     ]
     }
    }
   }
