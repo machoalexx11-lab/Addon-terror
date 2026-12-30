@@ -42,7 +42,7 @@ function pasos(p) {
   [6, 5, 4, 3, 2].forEach((d, i) => system.runTimeout(() => {
     try {
       const v = p.getViewDirection(), l = Math.hypot(v.x, v.z) || 1, o = p.location;
-      p.playSound("step.stone", { location: { x: o.x - (v.x / l) * d, y: o.y, z: o.z - (v.z / l) * d }, volume: 1, pitch: 0.6 });
+      p.playSound("mob.irongolem.walk", { location: { x: o.x - (v.x / l) * d, y: o.y, z: o.z - (v.z / l) * d }, volume: 1, pitch: 0.6 });
     } catch {}
   }, i * 12));
 }
@@ -123,12 +123,12 @@ function acechar(p) {
         visto = loMira(p, s) ? visto + 2 : 0;
         if (visto >= 8) return fin();
       }
-      if (t === 20 || t === 100) {
+      if (t === 100) {
         p.playSound("terror.respiracion", { volume: 0.6 });
         hablar(p);
       }
       if (t === 4) p.playSound("terror.vozlejana", { location: s.location, volume: 2 });
-      if (t === 50) pasos(p);
+      if (t === 50 || t === 140) pasos(p);
       if (t === 120) apagarAntorchas(p);
       if (t === 160) p.onScreenDisplay.setTitle("§4Te sientes observado", { fadeInDuration: 10, stayDuration: 40, fadeOutDuration: 10 });
       if (t === 200) {

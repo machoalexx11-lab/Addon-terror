@@ -41,7 +41,7 @@
     },
     "jaw": {
      "rotation": [
-      "query.mark_variant == 1 ? 18 + math.sin(query.life_time*900)*14 : math.max(math.sin(query.life_time*70), 0)*9",
+      "query.mark_variant == 1 ? 34 + math.sin(query.life_time*900)*20 : math.max(math.sin(query.life_time*120), 0)*24",
       0,
       0
      ]
