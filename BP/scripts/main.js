@@ -5,6 +5,26 @@ const FRASES = ["Te veo...", "No voltees.", "Estoy detrás de ti.", "¿Por qué 
 const ANTORCHAS = new Set(["minecraft:torch", "minecraft:soul_torch", "minecraft:copper_torch"]);
 const APAGADAS = "terror:antorchas";
 const CUADROS = 12;
+const LETREROS = ["Hola", "te veo", "¿donde estas?", "why I am so very guapo ya tu sabes"];
+
+// Pone un letrero de pie frente al jugador con un mensaje
+function dejarLetrero(p) {
+  try {
+    const v = p.getViewDirection(), l = Math.hypot(v.x, v.z) || 1, o = p.location;
+    for (const d of [5, 4, 3]) {
+      const x = Math.floor(o.x + (v.x / l) * d) + 0.5, z = Math.floor(o.z + (v.z / l) * d) + 0.5;
+      const y = Math.floor(o.y);
+      const suelo = p.dimension.getBlock({ x, y: y - 1, z }), a = p.dimension.getBlock({ x, y, z });
+      if (suelo && !suelo.isAir && !suelo.isLiquid && a?.isAir) {
+        const dir = Math.floor(Math.random() * 16);
+        a.setPermutation(BlockPermutation.resolve("minecraft:standing_sign", { ground_sign_direction: dir }));
+        const texto = LETREROS[Math.floor(Math.random() * LETREROS.length)];
+        a.getComponent("minecraft:sign")?.setText(texto, "Front");
+        return;
+      }
+    }
+  } catch {}
+}
 
 function puntoDetras(p) {
   const v = p.getViewDirection();
@@ -129,6 +149,7 @@ function acechar(p) {
       }
       if (t === 4) p.playSound("terror.vozlejana", { location: s.location, volume: 2 });
       if (t === 50 || t === 140) pasos(p);
+      if (t === 30 || t === 110) dejarLetrero(p);
       if (t === 120) apagarAntorchas(p);
       if (t === 160) p.onScreenDisplay.setTitle("§4Te sientes observado", { fadeInDuration: 10, stayDuration: 40, fadeOutDuration: 10 });
       if (t === 200) {
