@@ -140,7 +140,7 @@ function acechar(p) {
       if (t > 200 && golpe <= t) {
         const a = s.location, b = p.location;
         if (Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < 2) {
-          if (!asustado) { asustado = true; susto(p); }
+          if (!asustado) { asustado = true; susto(p); system.runTimeout(() => { try { p.playSound("terror.voz1"); } catch {} }, 40); }
           p.applyDamage(8, { cause: "override" });
           golpe = t + 40;
         }
