@@ -18,6 +18,50 @@
    "sounds": [
     "sounds/terror/latido"
    ]
+  },
+  "terror.voz1": {
+   "category": "hostile",
+   "sounds": [
+    "sounds/terror/voz1"
+   ]
+  },
+  "terror.voz2": {
+   "category": "hostile",
+   "sounds": [
+    "sounds/terror/voz2"
+   ]
+  },
+  "terror.voz3": {
+   "category": "hostile",
+   "sounds": [
+    "sounds/terror/voz3"
+   ]
+  },
+  "terror.voz4": {
+   "category": "hostile",
+   "sounds": [
+    "sounds/terror/voz4"
+   ]
+  },
+  "terror.voz5": {
+   "category": "hostile",
+   "sounds": [
+    "sounds/terror/voz5"
+   ]
+  },
+  "terror.susto": {
+   "category": "hostile",
+   "sounds": [
+    "sounds/terror/susto"
+   ]
+  },
+  "terror.lejano": {
+   "category": "hostile",
+   "max_distance": 64,
+   "sounds": [
+    "sounds/terror/lejano1",
+    "sounds/terror/lejano2"
+   ]
   }
  }
 }
