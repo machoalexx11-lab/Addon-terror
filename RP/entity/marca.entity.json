@@ -1,0 +1,28 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "terror:marca",
+   "materials": {
+    "default": "entity_alphatest"
+   },
+   "textures": {
+    "default": "textures/entity/marca"
+   },
+   "geometry": {
+    "default": "geometry.marca"
+   },
+   "animations": {
+    "cara": "animation.marca.cara"
+   },
+   "scripts": {
+    "animate": [
+     "cara"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.default"
+   ]
+  }
+ }
+}

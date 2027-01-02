@@ -199,7 +199,123 @@ system.runInterval(() => {
   }
 }, 500);
 
-// Pruebas: /scriptevent terror:ya | terror:susto | terror:grito | terror:antorchas
+const esPuerta = (b) => !!b && b.typeId.endsWith("_door");
+const parteBaja = (b) => (b.permutation.getState("upper_block_bit") ? b.below() : b);
+const abierta = (b) => !!b.permutation.getState("open_bit");
+const azar = (l) => l[Math.floor(Math.random() * l.length)];
+
+function puertasCerca(p, r = 8) {
+  const o = p.location, halladas = [];
+  for (let dx = -r; dx <= r; dx++)
+    for (let dy = -2; dy <= 3; dy++)
+      for (let dz = -r; dz <= r; dz++) {
+        try {
+          const b = p.dimension.getBlock({ x: o.x + dx, y: o.y + dy, z: o.z + dz });
+          if (esPuerta(b) && !b.permutation.getState("upper_block_bit") && !abierta(b)) halladas.push(b);
+        } catch {}
+      }
+  return halladas;
+}
+
+function golpear(p, donde) {
+  [0, 9, 18].forEach((t) => system.runTimeout(() => {
+    try { p.playSound("mob.zombie.wood", { location: donde, volume: 1.5, pitch: 0.7 }); } catch {}
+  }, t));
+}
+
+function mensajeFalso(p) {
+  p.sendMessage("§eStalker se unió a la partida");
+}
+
+function abrirPuerta(p) {
+  const lista = puertasCerca(p);
+  if (!lista.length) return;
+  const b = azar(lista);
+  for (const parte of [b, b.above()]) {
+    if (esPuerta(parte)) parte.setPermutation(parte.permutation.withState("open_bit", true));
+  }
+  p.playSound("random.door_open", { location: b.location, volume: 1, pitch: 0.7 });
+}
+
+// Busca la cara de la puerta (primero la del lado del jugador) y pega los arañazos
+function marcarPuerta(p, b) {
+  const c = { x: b.x + 0.5, y: b.y + 1.1, z: b.z + 0.5 }, j = p.location;
+  const lados = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+    .sort((m, n) => (n[0] * (j.x - c.x) + n[1] * (j.z - c.z)) - (m[0] * (j.x - c.x) + m[1] * (j.z - c.z)));
+  for (const [nx, nz] of lados) {
+    const tirar = (d) => {
+      const h = p.dimension.getBlockFromRay(
+        { x: c.x + nx * 1.2 + nz * d, y: c.y, z: c.z + nz * 1.2 + nx * d },
+        { x: -nx, y: 0, z: -nz },
+        { maxDistance: 2.2, includePassableBlocks: true });
+      if (!h || h.block.x !== b.x || h.block.z !== b.z || !esPuerta(h.block)) return undefined;
+      return nx ? h.block.x + h.faceLocation.x : h.block.z + h.faceLocation.z;
+    };
+    try {
+      const plano = tirar(0), a = tirar(0.3), z = tirar(-0.3);
+      // Descarta el canto delgado de la puerta
+      if (plano === undefined || a === undefined || z === undefined) continue;
+      if (Math.abs(a - plano) > 0.01 || Math.abs(z - plano) > 0.01) continue;
+      const lugar = nx ? { x: plano + nx * 0.02, y: c.y, z: c.z } : { x: c.x, y: c.y, z: plano + nz * 0.02 };
+      const viejas = p.dimension.getEntities({ type: "terror:marca", location: lugar, maxDistance: 0.4 });
+      viejas.forEach((m) => m.remove());
+      const m = p.dimension.spawnEntity("terror:marca", lugar);
+      m.setProperty("terror:cara", nx ? 1 : 0);
+      m.setDynamicProperty("terror:puerta", JSON.stringify({ p: b.location, fin: Date.now() + 600000 }));
+      return;
+    } catch {}
+  }
+}
+
+function golpearPuerta(p) {
+  const lista = puertasCerca(p);
+  if (!lista.length) return false;
+  const b = azar(lista);
+  golpear(p, b.location);
+  system.runTimeout(() => {
+    try { if (esPuerta(b) && !abierta(parteBaja(b))) marcarPuerta(p, b); } catch {}
+  }, 18);
+  return true;
+}
+
+function golpearPared(p) {
+  const o = p.getHeadLocation(), giro = Math.random() * Math.PI * 2;
+  for (let i = 0; i < 8; i++) {
+    const g = giro + (i * Math.PI) / 4;
+    const h = p.dimension.getBlockFromRay(o, { x: Math.cos(g), y: 0, z: Math.sin(g) }, { maxDistance: 10 });
+    if (h) return golpear(p, h.block.location);
+  }
+}
+
+// Las marcas se ocultan con la puerta abierta y se borran a los 10 minutos
+system.runInterval(() => {
+  for (const id of ["overworld", "nether", "the_end"]) {
+    for (const m of world.getDimension(id).getEntities({ type: "terror:marca" })) {
+      try {
+        const dato = JSON.parse(m.getDynamicProperty("terror:puerta") ?? "null");
+        if (!dato || Date.now() > dato.fin) { m.remove(); continue; }
+        const b = m.dimension.getBlock(dato.p);
+        if (!b) continue;
+        if (!esPuerta(b)) { m.remove(); continue; }
+        m.setProperty("terror:oculta", abierta(b));
+      } catch {}
+    }
+  }
+}, 10);
+
+system.runInterval(() => {
+  for (const p of world.getAllPlayers()) {
+    try {
+      const r = Math.random(), extra = enCueva(p) || esNoche() ? 1.5 : 1;
+      if (r < 0.08 * extra) golpearPuerta(p);
+      else if (r < 0.14 * extra) abrirPuerta(p);
+      else if (r < 0.22 * extra) golpearPared(p);
+      else if (r < 0.25 * extra) mensajeFalso(p);
+    } catch {}
+  }
+}, 400);
+
+// Pruebas: /scriptevent terror:ya | susto | grito | antorchas | unio | puerta | golpe | pared
 system.afterEvents.scriptEventReceive.subscribe((e) => {
   const p = e.sourceEntity;
   if (!p) return;
@@ -207,4 +323,8 @@ system.afterEvents.scriptEventReceive.subscribe((e) => {
   if (e.id === "terror:susto") susto(p);
   if (e.id === "terror:grito") gritoLejano(p);
   if (e.id === "terror:antorchas") apagarAntorchas(p);
+  if (e.id === "terror:unio") mensajeFalso(p);
+  if (e.id === "terror:puerta") abrirPuerta(p);
+  if (e.id === "terror:golpe") golpearPuerta(p);
+  if (e.id === "terror:pared") golpearPared(p);
 });
