@@ -4,11 +4,7 @@
   "name": "Stalker BP",
   "description": "Stalker: terror psicologico",
   "uuid": "79bdd7ac-8fde-4719-a2a6-65eb9d54dbfc",
-  "version": [
-   1,
-   1,
-   0
-  ],
+  "version": [1, 1, 1],
   "min_engine_version": [
    1,
    21,
@@ -19,32 +15,20 @@
   {
    "type": "data",
    "uuid": "6e8febfb-454e-408c-bee0-bbab8aa6e9ea",
-   "version": [
-    1,
-    1,
-    0
-   ]
+   "version": [1, 1, 1]
   },
   {
    "type": "script",
    "language": "javascript",
    "entry": "scripts/main.js",
    "uuid": "75db27c0-1fe3-4499-8887-ead2410eefd4",
-   "version": [
-    1,
-    1,
-    0
-   ]
+   "version": [1, 1, 1]
   }
  ],
  "dependencies": [
   {
    "uuid": "538b9989-8146-4391-af29-719e11c693dc",
-   "version": [
-    1,
-    1,
-    0
-   ]
+   "version": [1, 1, 1]
   },
   {
    "module_name": "@minecraft/server",

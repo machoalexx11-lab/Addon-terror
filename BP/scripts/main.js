@@ -355,7 +355,7 @@ function sitio(p, dist, giroMin, giroMax) {
 
 function seVe(p, a) {
   const o = p.getHeadLocation(), v = p.getViewDirection();
-  return [2.8, 1.5].some((alto) => {
+  return [1.7, 0.9].some((alto) => {
     const x = a.x - o.x, y = a.y + alto - o.y, z = a.z - o.z;
     const d = Math.hypot(x, y, z) || 1;
     if (d > 48 || (v.x * x + v.y * y + v.z * z) / d < 0.6) return false;
