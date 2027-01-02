@@ -1,0 +1,39 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "terror:acechador",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/entity/acechador"
+   },
+   "geometry": {
+    "default": "geometry.acechador"
+   },
+   "render_controllers": [
+    "controller.render.default"
+   ],
+   "animations": {
+    "quieto": "animation.acechador.quieto",
+    "caza": "animation.acechador.caza"
+   },
+   "scripts": {
+    "scale": "0.85",
+    "animate": [
+     {
+      "quieto": "query.mark_variant == 0"
+     },
+     {
+      "caza": "query.mark_variant == 1"
+     }
+    ]
+   },
+   "spawn_egg": {
+    "base_color": "#2b2422",
+    "overlay_color": "#6b5d58"
+   }
+  }
+ }
+}

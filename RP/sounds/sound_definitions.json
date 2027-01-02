@@ -69,6 +69,34 @@
    "sounds": [
     "sounds/terror/vozlejana"
    ]
+  },
+  "terror.pasos": {
+   "category": "hostile",
+   "max_distance": 64,
+   "sounds": [
+    "sounds/terror/pasos_raros"
+   ]
+  },
+  "terror.aliento": {
+   "category": "hostile",
+   "max_distance": 64,
+   "sounds": [
+    "sounds/terror/aliento"
+   ]
+  },
+  "terror.chillido": {
+   "category": "hostile",
+   "max_distance": 64,
+   "sounds": [
+    "sounds/terror/chillido"
+   ]
+  },
+  "terror.crujido": {
+   "category": "hostile",
+   "max_distance": 64,
+   "sounds": [
+    "sounds/terror/crujido"
+   ]
   }
  }
 }

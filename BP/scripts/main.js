@@ -328,3 +328,139 @@ system.afterEvents.scriptEventReceive.subscribe((e) => {
   if (e.id === "terror:golpe") golpearPuerta(p);
   if (e.id === "terror:pared") golpearPared(p);
 });
+
+// ---------- El Acechador: nunca dejes de mirar ----------
+const ACECHADOR = "terror:acechador";
+const vivos = new Set();
+const PASABLES = new Set(["minecraft:short_grass", "minecraft:tall_grass", "minecraft:fern", "minecraft:large_fern", "minecraft:snow_layer", "minecraft:deadbush"]);
+const libre = (b) => !!b && (b.isAir || PASABLES.has(b.typeId));
+
+// Busca suelo a cierta distancia y ángulo respecto a la mirada
+function sitio(p, dist, giroMin, giroMax) {
+  const v = p.getViewDirection(), base = Math.atan2(v.z, v.x), o = p.location;
+  for (let i = 0; i < 16; i++) {
+    const g = base + (Math.random() < 0.5 ? -1 : 1) * (giroMin + Math.random() * (giroMax - giroMin)) * Math.PI / 180;
+    const x = Math.floor(o.x + Math.cos(g) * dist) + 0.5, z = Math.floor(o.z + Math.sin(g) * dist) + 0.5;
+    for (let dy = 6; dy >= -6; dy--) {
+      const y = Math.floor(o.y) + dy;
+      try {
+        const suelo = p.dimension.getBlock({ x, y: y - 1, z });
+        if (!suelo || libre(suelo) || suelo.isLiquid || suelo.typeId.includes("leaves")) continue;
+        if ([0, 1, 2].every((h) => libre(p.dimension.getBlock({ x, y: y + h, z })))) return { x, y, z };
+      } catch {}
+    }
+  }
+  return undefined;
+}
+
+function seVe(p, a) {
+  const o = p.getHeadLocation(), v = p.getViewDirection();
+  return [2.8, 1.5].some((alto) => {
+    const x = a.x - o.x, y = a.y + alto - o.y, z = a.z - o.z;
+    const d = Math.hypot(x, y, z) || 1;
+    if (d > 48 || (v.x * x + v.y * y + v.z * z) / d < 0.6) return false;
+    return !p.dimension.getBlockFromRay(o, { x: x / d, y: y / d, z: z / d }, { maxDistance: d, includeLiquidBlocks: false, includePassableBlocks: false });
+  });
+}
+
+function aparecerAcechador(p, directo = false) {
+  if (activos.has(p.id)) return;
+  const punto = directo ? sitio(p, 12, 0, 30) : sitio(p, 24, 35, 70) ?? sitio(p, 16, 35, 140);
+  if (!punto) return;
+  const s = p.dimension.spawnEntity(ACECHADOR, punto);
+  s.setDynamicProperty("terror:temporal", true);
+  activos.add(p.id);
+  vivos.add(s.id);
+  p.playSound("terror.pasos", { location: punto, volume: 3 });
+  let t = 0, mirado = 0, oculto = 0, golpe = 0, caza = 0, visto = false;
+
+  const fin = (crujir = true) => {
+    system.clearRun(id);
+    activos.delete(p.id);
+    try {
+      vivos.delete(s.id);
+      if (crujir) p.playSound("terror.crujido", { location: s.location, volume: 3 });
+      s.remove();
+    } catch {}
+  };
+
+  const cazar = () => {
+    caza = t || 1;
+    s.triggerEvent("terror:cazar");
+    p.playSound("terror.chillido", { location: s.location, volume: 3 });
+    p.playSound("terror.latido");
+    p.addEffect("darkness", 200, { showParticles: false });
+  };
+
+  const id = system.runInterval(() => {
+    try {
+      t += 2;
+      const a = s.location, b = p.location;
+      const d = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+      if (p.dimension.id !== s.dimension.id || d > 64) return fin(false);
+
+      if (caza) {
+        if (d < 2.2 && t >= golpe) {
+          p.applyDamage(8, { cause: "override" });
+          p.playSound("terror.chillido", { volume: 0.7, pitch: 1.3 });
+          golpe = t + 40;
+        }
+        if (t - caza >= 300) fin();
+        return;
+      }
+
+      if (t % 10 === 0) s.teleport(a, { facingLocation: b });
+      if (t % 100 === 40) p.playSound("terror.aliento", { location: a, volume: 3 });
+      if (d < 6) return cazar();
+
+      if (seVe(p, a)) {
+        // Mientras lo miras no se mueve; si aguantas, se va
+        oculto = 0;
+        mirado += 2;
+        if (!visto) { visto = true; p.onScreenDisplay.setActionBar("§8Nunca dejes de mirar..."); }
+        if (mirado >= 120) return fin();
+      } else {
+        mirado = 0;
+        oculto += 2;
+        // Si apartas la vista, se acerca por detrás
+        if (visto && oculto >= 50) {
+          oculto = 0;
+          if (d <= 11) return cazar();
+          const nuevo = sitio(p, Math.max(8, d * 0.55), 100, 180);
+          if (nuevo) {
+            s.teleport(nuevo, { facingLocation: b });
+            p.playSound("terror.pasos", { location: nuevo, volume: 3 });
+          }
+        }
+      }
+      if ((!visto && t >= 400) || t >= 1200) fin(false);
+    } catch { fin(false); }
+  }, 2);
+
+  if (directo) cazar();
+}
+
+system.runInterval(() => {
+  for (const p of world.getAllPlayers()) {
+    try {
+      if (Math.random() < (enCueva(p) || esNoche() ? 0.3 : 0.1)) aparecerAcechador(p);
+    } catch {}
+  }
+}, 700);
+
+// Borra los que quedaron huérfanos al salir del mundo
+system.runInterval(() => {
+  for (const id of ["overworld", "nether", "the_end"]) {
+    for (const s of world.getDimension(id).getEntities({ type: ACECHADOR })) {
+      try { if (s.getDynamicProperty("terror:temporal") && !vivos.has(s.id)) s.remove(); } catch {}
+    }
+  }
+}, 100);
+
+// Pruebas: /scriptevent terror:acechador | caza
+system.afterEvents.scriptEventReceive.subscribe((e) => {
+  const p = e.sourceEntity;
+  if (!p) return;
+  if (e.id === "terror:acechador") aparecerAcechador(p);
+  if (e.id === "terror:caza") aparecerAcechador(p, true);
+});
